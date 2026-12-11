@@ -1,71 +1,143 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using Domain.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace Bll.Service
 {
-    public class IdentitySeeder(RoleManager<IdentityRole> roleManager, UserManager<User> userManager)
+    public class IdentitySeeder(
+        RoleManager<IdentityRole> roleManager,
+        UserManager<User> userManager)
     {
         public async Task SeedRolesAsync()
         {
             string[] roles = ["Admin", "Manager", "User", "Misha"];
+
             foreach (var role in roles)
             {
                 if (!await roleManager.RoleExistsAsync(role))
                 {
-                    await roleManager.CreateAsync(new IdentityRole(role));
+                    var roleResult =
+                        await roleManager.CreateAsync(new IdentityRole(role));
+
+                    if (!roleResult.Succeeded)
+                    {
+                        throw new Exception(string.Join(
+                            "; ",
+                            roleResult.Errors.Select(e => e.Description)
+                        ));
+                    }
                 }
             }
 
-            // 1. Адміністратор (може публікувати без додаткового клейму)
-            if (await userManager.FindByNameAsync("admin") == null)
+            // 1. Адміністратор
+            var admin = await userManager.FindByNameAsync("admin");
+
+            if (admin == null)
             {
-                var admin = new User
+                admin = new User
                 {
                     UserName = "admin",
                     Email = "admin@example.com",
                     DisplayName = "Administrator",
                     PhotoPath = ""
                 };
-                var result = await userManager.CreateAsync(admin, "Admin123!");
-                if (result.Succeeded)
+
+                var createResult =
+                    await userManager.CreateAsync(admin, "Admin123!");
+
+                if (!createResult.Succeeded)
                 {
-                    await userManager.AddToRoleAsync(admin, "Admin");
+                    throw new Exception(string.Join(
+                        "; ",
+                        createResult.Errors.Select(e => e.Description)
+                    ));
+                }
+            }
+            else
+            {
+                // Скидаємо пароль на Admin123!
+                var token =
+                    await userManager.GeneratePasswordResetTokenAsync(admin);
+
+                var resetResult = await userManager.ResetPasswordAsync(
+                    admin,
+                    token,
+                    "Admin123!"
+                );
+
+                if (!resetResult.Succeeded)
+                {
+                    throw new Exception(string.Join(
+                        "; ",
+                        resetResult.Errors.Select(e => e.Description)
+                    ));
                 }
             }
 
-            // 2. Менеджер із правом публікації (має клейм permission = movies.publish)
-            if (await userManager.FindByNameAsync("manager_pub") == null)
+            if (!await userManager.IsInRoleAsync(admin, "Admin"))
             {
-                var managerWithPerm = new User
+                await userManager.AddToRoleAsync(admin, "Admin");
+            }
+
+            // 2. Менеджер із правом публікації
+            var managerWithPerm =
+                await userManager.FindByNameAsync("manager_pub");
+
+            if (managerWithPerm == null)
+            {
+                managerWithPerm = new User
                 {
                     UserName = "manager_pub",
                     Email = "manager_pub@example.com",
                     DisplayName = "Publisher Manager",
                     PhotoPath = ""
                 };
-                var result = await userManager.CreateAsync(managerWithPerm, "Manager123!");
+
+                var result = await userManager.CreateAsync(
+                    managerWithPerm,
+                    "Manager123!"
+                );
+
                 if (result.Succeeded)
                 {
-                    await userManager.AddToRoleAsync(managerWithPerm, "Manager");
-                    await userManager.AddClaimAsync(managerWithPerm, new Claim("permission", "movies.publish"));
+                    await userManager.AddToRoleAsync(
+                        managerWithPerm,
+                        "Manager"
+                    );
+
+                    await userManager.AddClaimAsync(
+                        managerWithPerm,
+                        new Claim("permission", "movies.publish")
+                    );
                 }
             }
 
-            // 3. Звичайний менеджер без клейму (отримає 403 при спробі публікації)
-            if (await userManager.FindByNameAsync("manager") == null)
+            // 3. Звичайний менеджер без права публікації
+            var regularManager =
+                await userManager.FindByNameAsync("manager");
+
+            if (regularManager == null)
             {
-                var regularManager = new User
+                regularManager = new User
                 {
                     UserName = "manager",
                     Email = "manager@example.com",
                     DisplayName = "Regular Manager",
                     PhotoPath = ""
                 };
-                var result = await userManager.CreateAsync(regularManager, "Manager123!");
+
+                var result = await userManager.CreateAsync(
+                    regularManager,
+                    "Manager123!"
+                );
+
                 if (result.Succeeded)
                 {
-                    await userManager.AddToRoleAsync(regularManager, "Manager");
+                    await userManager.AddToRoleAsync(
+                        regularManager,
+                        "Manager"
+                    );
                 }
             }
         }

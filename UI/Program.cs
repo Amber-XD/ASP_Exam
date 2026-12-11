@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Serilog;
 using UI.MapperProfile;
 using UI.Validators;
 
@@ -163,8 +164,6 @@ builder.Services.AddAuthorization(option =>
 builder.Services.AddValidatorsFromAssemblyContaining<CreateMovieRequestValidator>();
 
 builder.Services.AddTransient<MovieRepository>();
-builder.Services.AddTransient<IdentityAuthService>();
-builder.Services.AddTransient<JwtTokenService>();
 builder.Services.AddTransient<MovieService>();
 
 builder.Services.AddScoped<IdentityRegisterRequestValidator>();
@@ -185,6 +184,9 @@ builder.Services.AddScoped<IMovieCommentRepository, MovieCommentRepository>();
 builder.Services.AddValidatorsFromAssemblyContaining<IdentityRegisterRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<ChangePasswordValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<RefreshTokenValidator>();
+
+builder.Services.AddScoped<IMovieSessionRepository, MovieSessionRepository>();
+builder.Services.AddScoped<IMovieSessionService, MovieSessionService>();
 
 builder.Services.AddAutoMapper(opt =>
 {
@@ -211,6 +213,13 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddSerilog((context, configuration) =>
+{
+    configuration.ReadFrom.Configuration(builder.Configuration) // зчитує конфігурації з appsettings.json
+    .ReadFrom.Services(context) // Зчитує конфігурації з DI
+    .Enrich.FromLogContext(); // Додавання контексту логування
+});
+
 var app = builder.Build();
 //app.MapOpenApi();
 app.UseSwagger();
@@ -218,6 +227,16 @@ app.UseSwaggerUI();
 
 
 app.UseHttpsRedirection();
+
+app.UseSerilogRequestLogging(option =>
+{
+    option.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        var userId = httpContext.User.FindFirst("sub")?.Value ?? "Anonymous"; //Отримання userId з токена")
+        diagnosticContext.Set("UserId", userId); //Додавання userId до контексту логування
+        diagnosticContext.Set("TraceId", httpContext.TraceIdentifier); //Отримання TraceId з HttpContext
+    };
+}); // Додавання логування запитів 
 
 app.UseCors("ReactClient");
 

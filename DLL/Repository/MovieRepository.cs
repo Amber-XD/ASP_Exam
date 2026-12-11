@@ -13,9 +13,10 @@ namespace DLL.Repository
             await context.Movies.AddAsync(entity);
         }
 
-        public async Task DeleteAsync(Movie entity)
+        public Task DeleteAsync(Movie entity)
         {
             context.Movies.Remove(entity);
+            return Task.CompletedTask;
         }
 
         public async Task DeleteByIdAsync(int id)
@@ -38,9 +39,9 @@ namespace DLL.Repository
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 
-        public async Task UpdateAsync(Movie entity, string userId)
+        public Task UpdateAsync(Movie entity, string userId)
         {
-            await UpdateMovieAsync(entity);
+            return UpdateMovieAsync(entity);
         }
 
         public async Task UpdateMovieAsync(Movie movie)
@@ -48,18 +49,18 @@ namespace DLL.Repository
             var existingMovie = await context.Movies
                 .FirstOrDefaultAsync(m => m.Id == movie.Id);
 
-            if (existingMovie != null)
-            {
-                existingMovie.Name = movie.Name;
-                existingMovie.Description = movie.Description;
-                existingMovie.ReleaseYear = movie.ReleaseYear;
-                existingMovie.Genre = movie.Genre;
-                existingMovie.Director = movie.Director;
-                existingMovie.PosterUrl = movie.PosterUrl;
-                existingMovie.MovieUrl = movie.MovieUrl;
-                existingMovie.Keyword = movie.Keyword;
-                existingMovie.Country = movie.Country;
-            }
+            if (existingMovie == null)
+                return;
+
+            existingMovie.Name = movie.Name;
+            existingMovie.Description = movie.Description;
+            existingMovie.ReleaseYear = movie.ReleaseYear;
+            existingMovie.Genre = movie.Genre;
+            existingMovie.Director = movie.Director;
+            existingMovie.PosterUrl = movie.PosterUrl;
+            existingMovie.MovieUrl = movie.MovieUrl;
+            existingMovie.Keyword = movie.Keyword;
+            existingMovie.Country = movie.Country;
         }
 
         public async Task<IEnumerable<Movie>> GetPublishedMoviesAsync()
@@ -89,10 +90,18 @@ namespace DLL.Repository
                 .ToListAsync();
         }
 
+        public async Task<bool> HasUpcomingSessionsAsync(int movieId)
+        {
+            return await context.MovieSessions
+                .AnyAsync(s => s.MovieId == movieId &&
+                               s.StartsAt > DateTimeOffset.UtcNow);
+        }
+
         public async Task SaveChangesAsync()
         {
             await context.SaveChangesAsync();
         }
     }
+
 
 }

@@ -15,14 +15,22 @@ async function handleResponse(response) {
     if (!response.ok) {
         if (Array.isArray(data)) {
             throw new Error(
-                data.map(error => error.errorMessage || error.ErrorMessage || JSON.stringify(error)).join('\n')
+                data.map(error =>
+                    error.errorMessage ||
+                    error.ErrorMessage ||
+                    JSON.stringify(error)
+                ).join('\n')
             );
         }
 
         if (data && typeof data === 'object') {
             throw new Error(
-                data.message || data.title || data.errors
-                    ? JSON.stringify(data.errors || data.message || data.title)
+                data.message ||
+                data.title ||
+                data.errors
+                    ? JSON.stringify(
+                        data.errors || data.message || data.title
+                    )
                     : 'Request failed'
             );
         }
@@ -32,6 +40,8 @@ async function handleResponse(response) {
 
     return data;
 }
+
+// AUTH
 
 export async function loginUser(userData) {
     const response = await fetch(`${API_URL}/Auth/login`, {
@@ -57,6 +67,7 @@ export async function registerUser(userData) {
     return await handleResponse(response);
 }
 
+// MOVIES
 
 export async function getMovies(accessToken) {
     const response = await fetch(`${API_URL}/Movie`, {
@@ -88,6 +99,68 @@ export async function deleteMovie(id, accessToken) {
         headers: {
             'Authorization': `Bearer ${accessToken}`
         }
+    });
+
+    return await handleResponse(response);
+}
+
+// MOVIE SESSIONS
+
+// Get all upcoming sessions
+export async function getUpcomingSessions() {
+    const response = await fetch(`${API_URL}/MovieSession`);
+
+    return await handleResponse(response);
+}
+
+// Get upcoming sessions for a specific movie
+export async function getUpcomingSessionsByMovieId(movieId) {
+    const response = await fetch(
+        `${API_URL}/MovieSession/movie/${movieId}`
+    );
+
+    return await handleResponse(response);
+}
+
+// Get session by ID
+export async function getMovieSessionById(id) {
+    const response = await fetch(
+        `${API_URL}/MovieSession/${id}`
+    );
+
+    return await handleResponse(response);
+}
+
+// Create session
+export async function createMovieSession(sessionData) {
+    const response = await fetch(`${API_URL}/MovieSession`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(sessionData)
+    });
+
+    return await handleResponse(response);
+}
+
+// Update session
+export async function updateMovieSession(id, sessionData) {
+    const response = await fetch(`${API_URL}/MovieSession/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(sessionData)
+    });
+
+    return await handleResponse(response);
+}
+
+// Delete session
+export async function deleteMovieSession(id) {
+    const response = await fetch(`${API_URL}/MovieSession/${id}`, {
+        method: 'DELETE'
     });
 
     return await handleResponse(response);

@@ -115,9 +115,22 @@ namespace Bll.Service
 
         public async Task DeleteMovieAsync(int id)
         {
-            await _movieRepository.DeleteByIdAsync(id);
+            var movie = await _movieRepository.GetByIdAsync(id);
+
+            if (movie == null)
+                throw new KeyNotFoundException("Movie not found.");
+
+            var hasUpcomingSessions =
+                await _movieRepository.HasUpcomingSessionsAsync(id);
+
+            if (hasUpcomingSessions)
+                throw new InvalidOperationException(
+                    "Cannot delete a movie that has upcoming sessions.");
+
+            await _movieRepository.DeleteAsync(movie);
             await _movieRepository.SaveChangesAsync();
         }
+
 
         public async Task PublishMovieAsync(int id)
         {

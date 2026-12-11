@@ -1,4 +1,4 @@
-﻿
+﻿using Serilog;
 using AutoMapper;
 using Bll.DTO;
 using Bll.Service;
@@ -18,8 +18,7 @@ namespace UI.Controllers
         IMovieService _movieService,
         IValidator<CreateMovieRequest> _createMovieValidator,
         IValidator<UpdateMovieRequest> _updateMovieValidator,
-        IMapper _mapper,
-        ILogger<MovieController> _logger) : ControllerBase
+        IMapper _mapper) : ControllerBase
     {
         private string? CurrentUserId =>
             User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
@@ -31,7 +30,7 @@ namespace UI.Controllers
         [HttpGet]
         public async Task<ActionResult<List<MovieResponse>>> GetAll()
         {
-            _logger.LogDebug(
+            Log.Debug(
                 "GetAll movies called. IsManagerOrAdmin: {IsManagerOrAdmin}",
                 IsManagerOrAdmin);
 
@@ -41,7 +40,7 @@ namespace UI.Controllers
 
             var response = _mapper.Map<List<MovieResponse>>(movies);
 
-            _logger.LogInformation(
+            Log.Information(
                 "Retrieved {Count} movies.",
                 response.Count);
 
@@ -52,7 +51,7 @@ namespace UI.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<MovieResponse>> GetById(int id)
         {
-            _logger.LogDebug(
+            Log.Debug(
                 "GetById called for MovieId: {MovieId}",
                 id);
 
@@ -62,7 +61,7 @@ namespace UI.Controllers
 
             if (movie == null)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "Movie with Id {MovieId} was not found.",
                     id);
 
@@ -71,7 +70,7 @@ namespace UI.Controllers
 
             var response = _mapper.Map<MovieResponse>(movie);
 
-            _logger.LogInformation(
+            Log.Information(
                 "Retrieved movie {MovieId} ('{MovieName}').",
                 id,
                 movie.Name);
@@ -84,7 +83,7 @@ namespace UI.Controllers
         public async Task<ActionResult<List<MovieResponse>>> Search(
             [FromQuery] MovieSearchParameters parameters)
         {
-            _logger.LogDebug(
+            Log.Debug(
                 "Movie search called with parameters: {@Parameters}",
                 parameters);
 
@@ -93,7 +92,7 @@ namespace UI.Controllers
 
             var response = _mapper.Map<List<MovieResponse>>(movies);
 
-            _logger.LogInformation(
+            Log.Information(
                 "Movie search returned {Count} results.",
                 response.Count);
 
@@ -107,7 +106,7 @@ namespace UI.Controllers
         {
             if (CurrentUserId == null)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "Unauthorized attempt to create a movie.");
 
                 return Unauthorized();
@@ -118,7 +117,7 @@ namespace UI.Controllers
 
             if (!validation.IsValid)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "Movie creation validation failed for user {UserId}: {@Errors}",
                     CurrentUserId,
                     validation.Errors);
@@ -133,7 +132,7 @@ namespace UI.Controllers
 
             var response = _mapper.Map<MovieResponse>(movie);
 
-            _logger.LogInformation(
+            Log.Information(
                 "User {UserId} created movie '{MovieName}' (Id: {MovieId}).",
                 CurrentUserId,
                 movie.Name,
@@ -155,7 +154,7 @@ namespace UI.Controllers
 
             if (existingMovie == null)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "User {UserId} attempted to update non-existent movie {MovieId}.",
                     CurrentUserId,
                     id);
@@ -168,7 +167,7 @@ namespace UI.Controllers
 
             if (!validation.IsValid)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "Validation failed while updating movie {MovieId} by user {UserId}: {@Errors}",
                     id,
                     CurrentUserId,
@@ -182,7 +181,7 @@ namespace UI.Controllers
 
             await _movieService.UpdateMovieAsync(movie);
 
-            _logger.LogInformation(
+            Log.Information(
                 "User {UserId} updated movie {MovieId}.",
                 CurrentUserId,
                 id);
@@ -198,7 +197,7 @@ namespace UI.Controllers
 
             if (movie == null)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "Admin {UserId} attempted to delete non-existent movie {MovieId}.",
                     CurrentUserId,
                     id);
@@ -206,9 +205,22 @@ namespace UI.Controllers
                 return NotFound("Movie not found.");
             }
 
-            await _movieService.DeleteMovieAsync(id);
+            try
+            {
+                await _movieService.DeleteMovieAsync(id);
+            }
+            catch (InvalidOperationException ex)
+            {
+                Log.Warning(
+                    ex,
+                    "Admin {UserId} could not delete movie {MovieId}.",
+                    CurrentUserId,
+                    id);
 
-            _logger.LogInformation(
+                return BadRequest(ex.Message);
+            }
+
+            Log.Information(
                 "Admin {UserId} deleted movie {MovieId} ('{MovieName}').",
                 CurrentUserId,
                 id,
@@ -224,12 +236,25 @@ namespace UI.Controllers
             var movie = await _movieService.GetMovieByIdAsync(id);
 
             if (movie == null)
+            {
+                Log.Warning(
+                    "User {UserId} attempted to publish non-existent movie {MovieId}.",
+                    CurrentUserId,
+                    id);
+
                 return NotFound("Movie not found.");
+            }
 
             await _movieService.PublishMovieAsync(id);
 
             var updatedMovie =
                 await _movieService.GetMovieByIdAsync(id);
+
+            Log.Information(
+                "User {UserId} published movie {MovieId} ('{MovieName}').",
+                CurrentUserId,
+                id,
+                movie.Name);
 
             return Ok(new
             {
@@ -247,7 +272,7 @@ namespace UI.Controllers
 
             if (movie == null)
             {
-                _logger.LogWarning(
+                Log.Warning(
                     "User {UserId} attempted to unpublish non-existent movie {MovieId}.",
                     CurrentUserId,
                     id);
@@ -257,7 +282,7 @@ namespace UI.Controllers
 
             await _movieService.UnpublishMovieAsync(id);
 
-            _logger.LogInformation(
+            Log.Information(
                 "User {UserId} unpublished movie {MovieId} ('{MovieName}').",
                 CurrentUserId,
                 id,
@@ -270,13 +295,18 @@ namespace UI.Controllers
         [HttpGet("logs-demo")]
         public async Task<List<MovieDto>> GetMovies()
         {
-            _logger.LogDebug("GetMovies endpoint called.");
-            _logger.LogInformation("Fetching movies from the service.");
-            _logger.LogWarning(
+            Log.Debug("GetMovies endpoint called.");
+
+            Log.Information(
+                "Fetching movies from the service.");
+
+            Log.Warning(
                 "This is a warning log for demonstration purposes.");
-            _logger.LogError(
+
+            Log.Error(
                 "This is an error log for demonstration purposes.");
-            _logger.LogCritical(
+
+            Log.Fatal(
                 "This is a critical log for demonstration purposes.");
 
             return await _movieService.GetAllMoviesAsync();

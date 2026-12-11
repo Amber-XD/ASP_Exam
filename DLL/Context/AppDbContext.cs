@@ -11,8 +11,10 @@ namespace DLL.Context
         }
         public DbSet<Movie> Movies { get; set; }
         public DbSet<MovieComment> MovieComments { get; set; }
-        
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<MovieSession> MovieSessions { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -26,6 +28,17 @@ namespace DLL.Context
             builder.Entity<RefreshToken>()
                 .HasIndex(x => x.TokenHash)
                 .IsUnique();
+
+            builder.Entity<Movie>()
+                .HasMany(m => m.Sessions)
+                .WithOne(s => s.Movie)
+                .HasForeignKey(s => s.MovieId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            builder.Entity<MovieSession>()
+                .Property(s => s.Price)
+                .HasPrecision(10, 2);
 
         }
 

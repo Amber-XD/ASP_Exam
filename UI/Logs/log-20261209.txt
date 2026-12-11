@@ -1,0 +1,19 @@
+2026-12-09 18:17:52.136 +01:00 [WRN] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-12-09 18:17:52.377 +01:00 [INF] Retrieved 9 movies.
+2026-12-09 18:17:52.417 +01:00 [INF] HTTP GET /api/Movie responded 200 in 566.2819 ms
+2026-12-09 18:50:13.277 +01:00 [WRN] [User:] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-12-09 18:50:13.492 +01:00 [INF] [User:] Retrieved 9 movies.
+2026-12-09 18:50:13.533 +01:00 [INF] [User:null] HTTP GET /api/Movie responded 200 in 534.5113 ms
+2026-12-09 18:50:32.570 +01:00 [INF] [User:null] HTTP POST /api/Auth/login responded 200 in 499.0390 ms
+2026-12-09 18:50:43.618 +01:00 [INF] [User:] Retrieved 9 movies.
+2026-12-09 18:50:43.621 +01:00 [INF] [User:1da76c48-3111-4466-9601-a45ab4777052] HTTP GET /api/Movie responded 200 in 88.8173 ms
+2026-12-09 18:53:49.115 +01:00 [WRN] [User:] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-12-09 18:53:49.376 +01:00 [INF] [User:] Retrieved 9 movies.
+2026-12-09 18:53:49.425 +01:00 [INF] [User:Anonymous] HTTP GET /api/Movie responded 200 in 565.5643 ms
+2026-12-09 18:53:59.406 +01:00 [INF] [User:Anonymous] HTTP POST /api/Auth/login responded 200 in 571.5232 ms
+2026-12-09 18:54:06.763 +01:00 [INF] [User:] Retrieved 9 movies.
+2026-12-09 18:54:06.766 +01:00 [INF] [User:1da76c48-3111-4466-9601-a45ab4777052] HTTP GET /api/Movie responded 200 in 86.9944 ms
+2026-12-09 19:29:15.796 +01:00 [WRN] [User:] You do not have a valid license key for the Lucky Penny software AutoMapper. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-12-09 19:29:16.453 +01:00 [INF] [User:Anonymous] HTTP POST /api/Auth/login responded 200 in 943.5297 ms
+2026-12-09 19:29:26.806 +01:00 [INF] [User:] Retrieved 9 movies.
+2026-12-09 19:29:26.816 +01:00 [INF] [User:1da76c48-3111-4466-9601-a45ab4777052] HTTP GET /api/Movie responded 200 in 221.4462 ms

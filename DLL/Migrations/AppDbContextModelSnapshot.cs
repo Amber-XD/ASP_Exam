@@ -107,6 +107,38 @@ namespace DLL.Migrations
                     b.ToTable("MovieComments");
                 });
 
+            modelBuilder.Entity("Domain.Models.MovieSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AvailableSeats")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HallName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.ToTable("MovieSessions");
+                });
+
             modelBuilder.Entity("Domain.Models.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -368,6 +400,17 @@ namespace DLL.Migrations
                     b.Navigation("Movie");
                 });
 
+            modelBuilder.Entity("Domain.Models.MovieSession", b =>
+                {
+                    b.HasOne("Domain.Models.Movie", "Movie")
+                        .WithMany("Sessions")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("Domain.Models.RefreshToken", b =>
                 {
                     b.HasOne("Domain.Models.User", "User")
@@ -433,6 +476,8 @@ namespace DLL.Migrations
             modelBuilder.Entity("Domain.Models.Movie", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("Sessions");
                 });
 
             modelBuilder.Entity("Domain.Models.User", b =>

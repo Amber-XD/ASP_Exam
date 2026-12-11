@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { getMovies, addMovie, deleteMovie } from '../services/api';
 import AddMovie from './AddMovie';
 
-function MovieList({ accessToken }) {
+function MovieList({ accessToken, onSelectMovie }) {
     const [movies, setMovies] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
@@ -34,11 +34,15 @@ function MovieList({ accessToken }) {
     }
 
     async function handleAddMovie(movieData) {
-    const newMovie = await addMovie(movieData, accessToken);
+        try {
+            const newMovie = await addMovie(movieData, accessToken);
 
-    setMovies(currentMovies => [...currentMovies, newMovie]);
-    setShowAddForm(false);
-}
+            setMovies(currentMovies => [...currentMovies, newMovie]);
+            setShowAddForm(false);
+        } catch (err) {
+            setError(err.message);
+        }
+    }
 
     useEffect(() => {
         loadMovies();
@@ -55,13 +59,14 @@ function MovieList({ accessToken }) {
             <button onClick={() => setShowAddForm(true)}>
                 Add Film
             </button>
-                
+
             {showAddForm && (
-            <AddMovie
-                onAddMovie={handleAddMovie}
-                onCancel={() => setShowAddForm(false)}
-                    />
-                )}
+                <AddMovie
+                    onAddMovie={handleAddMovie}
+                    onCancel={() => setShowAddForm(false)}
+                />
+            )}
+
             {error && <p className="error-message">{error}</p>}
 
             {movies.length === 0 ? (
@@ -84,10 +89,12 @@ function MovieList({ accessToken }) {
                                 <p>{movie.description}</p>
 
                                 <p><strong>Genre:</strong> {movie.genre}</p>
-
                                 <p><strong>Release year:</strong> {movie.releaseYear}</p>
-
                                 <p><strong>Country:</strong> {movie.country}</p>
+
+                                <button onClick={() => onSelectMovie(movie)}>
+                                    Details
+                                </button>
 
                                 <button
                                     className="remove-movie-button"

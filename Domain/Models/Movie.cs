@@ -25,8 +25,10 @@ namespace Domain.Models
         //public User User { get; set; }
 
         public ICollection<MovieComment> Comments { get; set; } = new List<MovieComment>();
+        public ICollection<MovieSession> Sessions { get; set; } = new List<MovieSession>();
 
         public bool IsPublished { get; set; } = false;
+
 
     }
 }

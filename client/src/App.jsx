@@ -3,12 +3,16 @@ import { useState } from 'react';
 import Login from './components/Login';
 import Register from './components/Register';
 import MovieList from './components/MovieList';
+import MovieDetails from './components/MovieDetails';
+import MovieSessions from './components/MovieSessions';
+import SessionManagement from './components/SessionManagement';
 import './App.css';
 
 function App() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [accessToken, setAccessToken] = useState('');
     const [showRegister, setShowRegister] = useState(false);
+    const [selectedMovie, setSelectedMovie] = useState(null);
 
     function handleLoginSuccess(token) {
         setAccessToken(token);
@@ -18,6 +22,7 @@ function App() {
     function handleLogout() {
         setIsLoggedIn(false);
         setAccessToken('');
+        setSelectedMovie(null);
     }
 
     if (!isLoggedIn) {
@@ -44,7 +49,23 @@ function App() {
                     Logout
                 </button>
 
-                <MovieList accessToken={accessToken} />
+                {selectedMovie ? (
+                    <MovieDetails
+                        movie={selectedMovie}
+                        onBack={() => setSelectedMovie(null)}
+                    />
+                ) : (
+                    <>
+                        <MovieList
+                            accessToken={accessToken}
+                            onSelectMovie={setSelectedMovie}
+                        />
+
+                        <MovieSessions />
+
+                        <SessionManagement accessToken={accessToken} />
+                    </>
+                )}
             </div>
         </div>
     );

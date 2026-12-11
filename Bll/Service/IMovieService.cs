@@ -25,6 +25,8 @@ namespace Bll.Service
         Task PublishMovieAsync(int id);
 
         Task UnpublishMovieAsync(int id);
+
     }
+
 
 }

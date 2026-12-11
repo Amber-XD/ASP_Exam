@@ -18,6 +18,8 @@ namespace DLL.Repository
         Task<IEnumerable<Movie>> GetPublishedMoviesAsync();
 
         Task<Movie?> GetPublishedByIdAsync(int id);
+
+        Task<bool> HasUpcomingSessionsAsync(int movieId);
     }
 
 }

@@ -1,6 +1,8 @@
-# Movie Library
+# Movie Library — HW_15
 
-A full-stack movie library application built with ASP.NET Core Web API and React. The application supports user authentication, role-based authorization, movie management, publishing, and movie comments.
+A full-stack Movie Library application built with **ASP.NET Core Web API**, **Entity Framework Core**, **SQL Server**, and **React**.
+
+This project extends the previous Movie Library implementation with movie screening schedules, session management, filtering, sorting, and movie details.
 
 ## Technologies
 
@@ -8,10 +10,9 @@ A full-stack movie library application built with ASP.NET Core Web API and React
 - C#
 - ASP.NET Core Web API (.NET 10)
 - Entity Framework Core
-- Microsoft SQL Server
+- SQL Server LocalDB
 - ASP.NET Core Identity
 - JWT Authentication
-- Refresh Tokens
 - AutoMapper
 - FluentValidation
 - Swagger / OpenAPI
@@ -19,214 +20,243 @@ A full-stack movie library application built with ASP.NET Core Web API and React
 ### Frontend
 - React
 - JavaScript
+- Vite
 - CSS
 - Fetch API
-- Vite
+
+## Features
+
+### Movie Management
+- Retrieve movies from the API.
+- View movie details.
+- Create and delete movies.
+- Movie information includes title, description, release year, genre, director, country, poster URL, and other metadata.
+- Movie deletion is rejected when the movie has upcoming screening sessions.
+
+### Movie Sessions
+- Create, retrieve, update, and delete movie sessions.
+- Each session contains:
+  - Movie ID
+  - Start date and time
+  - Hall name
+  - Ticket price
+  - Number of available seats
+- Each session is associated with an existing movie.
+- Session responses include the movie title.
+- Only upcoming sessions are displayed in the schedule.
+- Session data is stored in the SQL database.
+
+### Validation
+- The selected movie must exist.
+- Hall name cannot be empty.
+- Ticket price cannot be negative.
+- Available seats cannot be negative.
+- New sessions must have a future start date and time.
+- Updating a session with a past date and time is not allowed.
+- Invalid data is rejected before being saved.
+- Movies with upcoming sessions cannot be deleted.
+
+### Movie Schedule
+- Display all upcoming movie sessions.
+- Filter sessions by date.
+- Filter sessions by maximum ticket price.
+- Sort sessions by the nearest start time.
+- Display movie title, date, time, hall, price, and available seats.
+- Dates and times are displayed using the Europe/Warsaw timezone.
+
+### Movie Details
+- View detailed information about a selected movie.
+- Display upcoming sessions associated with that movie.
+- Navigate back to the movie list.
+
+### Authentication
+- User registration and login.
+- JWT-based authentication for protected movie operations.
+- ASP.NET Core Identity for user management.
+
+## API Endpoints
+
+### Movie Sessions
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/MovieSession` | Get all upcoming sessions |
+| GET | `/api/MovieSession/{id}` | Get a session by ID |
+| GET | `/api/MovieSession/movie/{movieId}` | Get upcoming sessions for a movie |
+| POST | `/api/MovieSession` | Create a session |
+| PUT | `/api/MovieSession/{id}` | Update a session |
+| DELETE | `/api/MovieSession/{id}` | Delete a session |
+
+### Movie Management
+
+The Movie API supports retrieving, creating, updating, and deleting movies.
+
+Movie deletion is additionally validated to prevent deleting movies that have upcoming sessions.
+
+### Example: Create Movie Session
+
+**POST** `/api/MovieSession`
+
+```json
+{
+  "movieId": 8,
+  "startsAt": "2027-01-15T18:30:00+01:00",
+  "hallName": "Hall 1",
+  "price": 35.50,
+  "availableSeats": 120
+}
+```
 
 ## Project Structure
 
 ```text
 MovieLibrary/
-│
-├── Bll/                    # Business Logic Layer
+├── Bll/
 │   ├── DTO/
-│   └── Service/
-│
-├── DLL/                    # Data Access Layer
-│   ├── Context/
+│   ├── Service/
+│   └── ...
+├── DLL/
 │   ├── Migrations/
-│   └── Repository/
-│
-├── Domain/                 # Domain models
-│   └── Models/
-│
-├── UI/                     # ASP.NET Core Web API
-│   ├── Contracts/
+│   ├── Repository/
+│   └── ...
+├── Domain/
+│   ├── Models/
+│   └── ...
+├── UI/
 │   ├── Controllers/
-│   ├── MapperProfile/
-│   └── Validators/
-│
-├── client/                 # React frontend
+│   ├── ...
+│   └── Program.cs
+├── client/
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── AddMovie.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── MovieList.jsx
+│   │   │   ├── MovieDetails.jsx
+│   │   │   ├── MovieSessions.jsx
+│   │   │   └── SessionManagement.jsx
 │   │   ├── services/
+│   │   │   └── api.js
 │   │   ├── App.jsx
-│   │   └── App.css
+│   │   ├── App.css
+│   │   └── index.css
 │   └── package.json
-│
-└── UI.slnx
+└── README.md
 ```
 
-## Features
+## Database
 
-### Authentication and Authorization
-- User registration and login
-- JWT access token authentication
-- Refresh token support
-- Password management
-- Role-based authorization
-- Roles: Admin, Manager, and User
+The application uses SQL Server LocalDB and Entity Framework Core Code First migrations.
 
-### Movie Management
-- Create, retrieve, update, and delete movies
-- Movie information includes name, description, release year, genre, director, country, keywords, poster URL, and movie URL
-- Movie publishing and unpublishing
-- Published movies are available for public viewing
-- Managers and administrators can manage movie publishing according to authorization policies
-- Administrators have permission to delete movies
+### MovieSession Migration
 
-### Movie Comments
-- Create and retrieve movie comments
-- Update and delete comments
-- Multiple comments per movie
-- Automatic comment timestamps
-- Authenticated access to comment functionality
+Migration name:
 
-### Frontend
-- User login and logout
-- Movie list retrieved from the backend API
-- Movie posters and descriptions
-- Add movie interface
-- Movie list updates based on API responses
+`AddMovieSessions`
 
-## Architecture
+The migration creates the `MovieSessions` table and configures the one-to-many relationship between `Movie` and `MovieSession`.
 
-The backend follows a layered architecture:
+Each movie can have multiple screening sessions.
 
-- **UI** — API controllers, request/response contracts, validators, and dependency injection.
-- **BLL** — business logic, services, and DTOs.
-- **DLL** — database context, Entity Framework Core migrations, and repositories.
-- **Domain** — application domain models.
+The session price uses decimal precision `(10, 2)`.
 
-Controllers communicate with business services through interfaces. Services use repositories to access the database. AutoMapper handles object mapping between domain models, DTOs, and API contracts.
+### Applying Migrations
 
-Dependencies are registered through ASP.NET Core Dependency Injection.
-
-## Requirements
-
-Before running the project, install:
-
-- .NET 10 SDK
-- Node.js and npm
-- Microsoft SQL Server or SQL Server LocalDB
-- Visual Studio or another C# IDE
-
-## Installation and Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Amber-XD/ASP_HW_13-MovieLibrary-.git
-cd ASP_HW_13-MovieLibrary-
-```
-
-### 2. Configure the database
-
-Configure the SQL Server connection string in `UI/appsettings.json`.
-
-Example:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "YOUR_CONNECTION_STRING"
-  }
-}
-```
-
-Make sure the connection string matches the configuration used by the application's DbContext.
-
-### 3. Configure JWT
-
-Configure the JWT settings required by the application.
-
-Do not commit real passwords, secret keys, or production credentials to GitHub.
-
-### 4. Apply database migrations
-
-Open the Package Manager Console in Visual Studio and select the project containing the migrations.
-
-Run:
+Open the Package Manager Console in Visual Studio and run:
 
 ```powershell
 Update-Database
 ```
 
-### 5. Run the backend
+Alternatively, from the solution directory:
+
+```bash
+dotnet ef database update --project DLL --startup-project UI
+```
+
+## Installation and Running
+
+### Requirements
+
+- .NET 10 SDK
+- SQL Server LocalDB
+- Node.js and npm
+- Visual Studio or another compatible IDE
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Amber-XD/ASP_HW_15-MovieLibrary-.git
+cd ASP_HW_15-MovieLibrary-
+```
+
+### 2. Configure the Backend
+
+Open `UI/appsettings.json` and configure the database connection string and JWT settings.
+
+Make sure SQL Server LocalDB is installed.
+
+### 3. Apply Database Migrations
+
+From Visual Studio Package Manager Console:
+
+```powershell
+Update-Database
+```
+
+Or use the .NET CLI command shown in the Database section.
+
+### 4. Run the Backend
 
 Set `UI` as the startup project in Visual Studio and run the application.
 
-The API and Swagger documentation will be available at the configured HTTPS address.
+Swagger is available at:
 
-### 6. Run the frontend
+`https://localhost:7178/swagger`
+
+The exact URL may depend on the configured launch settings.
+
+### 5. Run the Frontend
 
 Open a terminal in the `client` directory:
 
 ```bash
-cd client
 npm install
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your browser.
-
-Make sure the frontend API base URL matches the backend address.
-
-## API Functionality
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Auth/register` | Register a new user |
-| POST | `/api/Auth/login` | Log in |
-
-### Movies
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/Movie` | Retrieve available movies |
-| GET | `/api/Movie/{id}` | Retrieve a movie by ID |
-| POST | `/api/Movie` | Create a movie |
-| PUT | `/api/Movie/{id}` | Update a movie |
-| DELETE | `/api/Movie/{id}` | Delete a movie |
-| PATCH | `/api/Movie/{id}/publish` | Publish a movie |
-| PATCH | `/api/Movie/{id}/unpublish` | Unpublish a movie |
-
-### Movie Comments
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/movies/{movieId}/comments` | Retrieve comments |
-| POST | `/api/movies/{movieId}/comments` | Create a comment |
-| PUT | `/api/movies/{movieId}/comments/{id}` | Update a comment |
-| DELETE | `/api/movies/{movieId}/comments/{id}` | Delete a comment |
-
-Access to endpoints is controlled by authentication and authorization policies.
-
-## Validation and Mapping
-
-- FluentValidation validates incoming API requests.
-- AutoMapper maps between domain models, DTOs, and request/response contracts.
-- Validation covers required fields, string lengths, release year ranges, and URL formats.
-- The API returns appropriate HTTP status codes for validation errors and missing resources.
+Open the local URL provided by Vite in your browser.
 
 ## Testing
 
-The API was tested using Swagger.
+The following functionality was tested:
 
-Verified functionality includes:
+- Creating movie sessions with valid data.
+- Retrieving sessions by ID.
+- Retrieving sessions for a specific movie.
+- Updating existing sessions.
+- Deleting sessions.
+- Rejecting negative ticket prices.
+- Rejecting negative available seat counts.
+- Rejecting sessions with past start dates.
+- Rejecting sessions with an empty hall name.
+- Rejecting sessions for non-existing movies.
+- Returning 404 for non-existing sessions.
+- Preventing deletion of movies with upcoming sessions.
+- Filtering sessions by date and maximum price.
+- Sorting sessions by start time.
+- Displaying upcoming sessions on movie details pages.
+- Verifying database persistence after restarting or refreshing the application.
 
-- User authentication
-- Movie CRUD operations
-- Movie publishing and unpublishing
-- Movie retrieval from the database
-- Movie comment operations
-- Request validation
-- Role-based authorization
-- React integration with the backend API
-- Retrieving and displaying 10 movies in the frontend
+## Demo Video
+
+**HW_15 Application Demonstration (under 3 minutes):**
+
+[Watch the Demo Video](https://youtu.be/yWZ0f73VPJI)
 
 ## Author
 
-Created as a full-stack web development project.
+Amber-XD
+
+GitHub: [Amber-XD](https://github.com/Amber-XD)
