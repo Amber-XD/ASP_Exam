@@ -34,47 +34,13 @@ namespace Bll.Service
             _refreshTokenRepository = refreshTokenRepository;
         }
 
-        public async Task<RegistrationResult> RegisterUserAsync(UserDto userDto, string password)
+        public async Task<RegistrationResult> RegisterUserAsync(UserDto userDto)
         {
-            var configuration = _mapper.ConfigurationProvider;
-
-            try
-            {
-                _mapper.ConfigurationProvider.AssertConfigurationIsValid();
-            }
-            catch (AutoMapperConfigurationException ex)
-            {
-                Console.WriteLine(ex.Message);
-
-                if (ex.Errors != null)
-                {
-                    System.Diagnostics.Debug.WriteLine(ex.ToString());
-
-                    foreach (var error in ex.Errors)
-                    {
-                        System.Diagnostics.Debug.WriteLine(error.ToString());
-                    }
-                }
-
-                throw;
-            }
-
             var user = _mapper.Map<User>(userDto);
-            user.Id = Guid.NewGuid().ToString();
 
-            //Створення користувача в Identity
-            var result = await _userManager.CreateAsync(user, password);
-            if (result.Succeeded)
-            {
-                await _userManager.AddToRoleAsync(user, "User"); // Додавання ролі "User" після успішної реєстрації
-                return new RegistrationResult
-                {
-                    Success = true,
-                    UserId = user.Id,
-                    Errors = Array.Empty<string>()
-                };
-            }
-            else
+            var result = await _userManager.CreateAsync(user, userDto.Password);
+
+            if (!result.Succeeded)
             {
                 return new RegistrationResult
                 {
@@ -84,6 +50,27 @@ namespace Bll.Service
                 };
             }
 
+            var roleResult = await _userManager.AddToRoleAsync(user, "User");
+
+            if (!roleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+
+                return new RegistrationResult
+                {
+                    Success = false,
+                    UserId = null,
+                    Errors = roleResult.Errors.Select(e => e.Description).ToArray()
+                };
+            }
+
+            return new RegistrationResult
+            {
+                Success = true,
+                UserId = user.Id,
+                Profile = _mapper.Map<UserProfileDto>(user),
+                Errors = Array.Empty<string>()
+            };
         }
 
         public async Task<LoginResponseDto> LoginAsync(LoginDto loginDto)
@@ -115,15 +102,16 @@ namespace Bll.Service
         }
 
 
-        public async Task<UserDto?> GetUserByIdAsync(string userId)
+        public async Task<UserProfileDto?> GetUserByIdAsync(string userId)
         {
-            //Пошук користувача за його ідентифікатором (userId) у базі даних за допомогою UserManager
             var user = await _userManager.FindByIdAsync(userId);
+
             if (user == null)
             {
                 return null;
             }
-            return _mapper.Map<UserDto>(user);
+
+            return _mapper.Map<UserProfileDto>(user);
         }
 
 

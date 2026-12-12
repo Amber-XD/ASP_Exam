@@ -1,11 +1,18 @@
 
 import { useEffect, useState } from 'react';
-import { getUpcomingSessionsByMovieId } from '../services/api';
+import {
+    getUpcomingSessionsByMovieId,
+    getMovieWatchUrl
+} from '../services/api';
 
-function MovieDetails({ movie, onBack }) {
+function MovieDetails({ movie, onBack, accessToken }) {
     const [sessions, setSessions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    const [watchUrl, setWatchUrl] = useState('');
+    const [watchLoading, setWatchLoading] = useState(false);
+    const [watchError, setWatchError] = useState('');
 
     useEffect(() => {
         async function loadSessions() {
@@ -25,6 +32,25 @@ function MovieDetails({ movie, onBack }) {
         loadSessions();
     }, [movie.id]);
 
+    async function handleWatch() {
+        try {
+            setWatchLoading(true);
+            setWatchError('');
+            setWatchUrl('');
+
+            const result = await getMovieWatchUrl(
+                movie.id,
+                accessToken
+            );
+
+            setWatchUrl(result.movieUrl);
+        } catch (err) {
+            setWatchError(err.message);
+        } finally {
+            setWatchLoading(false);
+        }
+    }
+
     function formatDateTime(value) {
         return new Intl.DateTimeFormat('uk-UA', {
             timeZone: 'Europe/Warsaw',
@@ -38,7 +64,10 @@ function MovieDetails({ movie, onBack }) {
 
     return (
         <div className="movie-details">
-            <button onClick={onBack}>
+            <button
+                className="back-to-movies-button"
+                onClick={onBack}
+            >
                 ← Back to Movies
             </button>
 
@@ -59,6 +88,39 @@ function MovieDetails({ movie, onBack }) {
                     <p><strong>Release year:</strong> {movie.releaseYear}</p>
                     <p><strong>Country:</strong> {movie.country}</p>
                     <p><strong>Director:</strong> {movie.director}</p>
+
+                    <button
+                        className="watch-movie-button"
+                        onClick={handleWatch}
+                        disabled={watchLoading}
+                    >
+                        {watchLoading ? 'Checking access...' : 'Watch Movie'}
+                    </button>
+
+                    {watchError && (
+                        <p className="error-message">{watchError}</p>
+                    )}
+
+                    {watchUrl && (
+                        <div className="movie-player">
+                            <h2>Watch {movie.name}</h2>
+                                        
+                            <video
+                                controls
+                                width="100%"
+                                style={{ maxWidth: '800px' }}
+                            >
+                                <source src={watchUrl} type="video/mp4" />
+                                Your browser does not support video playback.
+                            </video>
+                        </div>
+                    )}
+                    {!watchLoading && !watchError &&
+                        watchUrl === '' && (
+                            <p>
+                                Click Watch Movie to check your subscription access.
+                            </p>
+                        )}
                 </div>
             </div>
 

@@ -1,5 +1,4 @@
-﻿
-using AutoMapper;
+﻿using AutoMapper;
 using Domain.Models;
 using Bll.DTO;
 using UI.Contracts;
@@ -30,6 +29,33 @@ namespace UI.MapperProfile
             CreateMap<UpdateMovieSessionRequest, MovieSession>();
 
             CreateMap<MovieSessionDto, MovieSessionResponse>();
+
+            CreateMap<SubscriptionPlan, SubscriptionPlanResponse>()
+                .ForMember(
+                    dest => dest.Tier,
+                    opt => opt.MapFrom(src => src.Tier.ToString()));
+
+            CreateMap<UserSubscription, UserSubscriptionResponse>()
+                .ForMember(
+                    dest => dest.PlanName,
+                    opt => opt.MapFrom(src => src.SubscriptionPlan.Name))
+                .ForMember(
+                    dest => dest.Tier,
+                    opt => opt.MapFrom(src => src.SubscriptionPlan.Tier.ToString()))
+                .ForMember(
+                    dest => dest.IsActive,
+                    opt => opt.MapFrom(src => src.EndsAtUtc > DateTime.UtcNow));
+
+
+            CreateMap<Movie, AccessibleMovieResponse>()
+                .ForMember(
+                    dest => dest.RequiredSubscriptionTier,
+                    opt => opt.MapFrom(src => src.RequiredSubscriptionTier.ToString()))
+                .ForMember(
+                    dest => dest.HasAccess,
+                    opt => opt.MapFrom(src => true));
+
+
         }
     }
 }

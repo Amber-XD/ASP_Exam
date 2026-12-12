@@ -18,20 +18,36 @@ namespace UI.Controllers
         IValidator<IdentityLoginRequest> _loginValidator, 
         IMapper mapper) : ControllerBase
     {
+
         [HttpPost("register")]
-        public async Task<ActionResult<RegistrationResult>> Register([FromBody] IdentityRegisterRequest data)
+        public async Task<ActionResult<RegistrationResult>> Register(
+            [FromBody] IdentityRegisterRequest data)
         {
             var validationResult = await _registervalidator.ValidateAsync(data);
 
             if (!validationResult.IsValid)
             {
-                return BadRequest(validationResult.Errors);
+                return BadRequest(new
+                {
+                    Errors = validationResult.Errors.Select(e => e.ErrorMessage)
+                });
             }
 
-            var user = mapper.Map<UserDto>(data);
-            var result = await _identityAuthService.RegisterUserAsync(user, data.Password);
-            return Ok(result);
+            var userDto = mapper.Map<UserDto>(data);
+
+            var result = await _identityAuthService.RegisterUserAsync(userDto);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return CreatedAtAction(
+                nameof(GetProfile),
+                new { id = result.UserId },
+                result);
         }
+
 
 
 
@@ -43,7 +59,10 @@ namespace UI.Controllers
 
             if (!validationResult.IsValid)
             {
-                return BadRequest(validationResult.Errors);
+                return BadRequest(new
+                {
+                    Errors = validationResult.Errors.Select(e => e.ErrorMessage)
+                });
             }
 
             var loginDto = mapper.Map<LoginDto>(data);
@@ -81,6 +100,24 @@ namespace UI.Controllers
             await _identityAuthService.LogoutAsync(data.RefreshToken);
             return Ok(new { message = "Logged out successfully." });
         }
+
+
+        [HttpGet("profile/{id}")]
+        public async Task<ActionResult<UserProfileDto>> GetProfile(string id)
+        {
+            var profile = await _identityAuthService.GetUserByIdAsync(id);
+
+            if (profile == null)
+            {
+                return NotFound(new
+                {
+                    Message = "User profile not found."
+                });
+            }
+
+            return Ok(profile);
+        }
+
 
     }
 }

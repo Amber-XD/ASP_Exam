@@ -7,7 +7,6 @@ using UI.Contracts;
 
 namespace UI.Controllers
 {
-    [Authorize]
     [Route("api/movies/{movieId}/comments")]
     [ApiController]
     public class MovieCommentController(
@@ -16,6 +15,7 @@ namespace UI.Controllers
         IValidator<UpdateMovieCommentRequest> _updateValidator,
         IMapper _mapper) : ControllerBase
     {
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetComments([FromRoute] int movieId)
         {
@@ -31,6 +31,7 @@ namespace UI.Controllers
             }
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateComment(
             [FromRoute] int movieId,
@@ -61,6 +62,7 @@ namespace UI.Controllers
             }
         }
 
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateComment(
             [FromRoute] int movieId,
@@ -87,8 +89,11 @@ namespace UI.Controllers
             }
         }
 
+        [Authorize]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteComment([FromRoute] int movieId, [FromRoute] int id)
+        public async Task<IActionResult> DeleteComment(
+            [FromRoute] int movieId,
+            [FromRoute] int id)
         {
             try
             {

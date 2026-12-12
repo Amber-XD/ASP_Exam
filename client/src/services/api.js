@@ -113,6 +113,65 @@ export async function getUpcomingSessions() {
     return await handleResponse(response);
 }
 
+// SUBSCRIPTIONS
+
+// Get available subscription plans
+export async function getSubscriptionPlans() {
+    const response = await fetch(`${API_URL}/Subscription/plans`);
+
+    return await handleResponse(response);
+}
+
+// Get current user's subscription
+export async function getMySubscription(accessToken) {
+    const response = await fetch(`${API_URL}/Subscription/me`, {
+        headers: {
+            'Authorization': `Bearer ${accessToken}`
+        }
+    });
+
+    return await handleResponse(response);
+}
+
+// Get movies accessible with current subscription
+export async function getAccessibleMovies(accessToken) {
+    const response = await fetch(`${API_URL}/Subscription/movies`, {
+        headers: {
+            'Authorization': `Bearer ${accessToken}`
+        }
+    });
+
+    return await handleResponse(response);
+}
+
+// Get movie watch URL if user has access
+export async function getMovieWatchUrl(movieId, accessToken) {
+    const response = await fetch(
+        `${API_URL}/Subscription/movies/${movieId}/watch`,
+        {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        }
+    );
+
+    return await handleResponse(response);
+}
+
+// Create Stripe Checkout session
+export async function createCheckoutSession(subscriptionPlanId, accessToken) {
+    const response = await fetch(`${API_URL}/Subscription/checkout`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ subscriptionPlanId })
+    });
+
+    return await handleResponse(response);
+}
+
 // Get upcoming sessions for a specific movie
 export async function getUpcomingSessionsByMovieId(movieId) {
     const response = await fetch(

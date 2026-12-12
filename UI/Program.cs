@@ -14,7 +14,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
+using UI.Configuration;
 using UI.MapperProfile;
+using UI.Services;
 using UI.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,6 +44,19 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =
 {
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
+
+builder.Services.Configure<StripeSettings>(
+    builder.Configuration.GetSection("Stripe"));
+
+builder.Services.AddSingleton<Stripe.StripeClient>(serviceProvider =>
+{
+    var settings = serviceProvider
+        .GetRequiredService<Microsoft.Extensions.Options.IOptions<StripeSettings>>()
+        .Value;
+
+    return new Stripe.StripeClient(settings.SecretKey);
+});
+
 
 #region auth
 
@@ -188,6 +203,9 @@ builder.Services.AddValidatorsFromAssemblyContaining<RefreshTokenValidator>();
 builder.Services.AddScoped<IMovieSessionRepository, MovieSessionRepository>();
 builder.Services.AddScoped<IMovieSessionService, MovieSessionService>();
 
+builder.Services.AddScoped<IStripeService, StripeService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+
 builder.Services.AddAutoMapper(opt =>
 {
     opt.AddProfile<RequestResponseProfile>();
@@ -219,6 +237,9 @@ builder.Services.AddSerilog((context, configuration) =>
     .ReadFrom.Services(context) // Зчитує конфігурації з DI
     .Enrich.FromLogContext(); // Додавання контексту логування
 });
+
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(SubscriptionService).Assembly));
 
 var app = builder.Build();
 //app.MapOpenApi();

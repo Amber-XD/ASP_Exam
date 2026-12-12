@@ -9,7 +9,9 @@ namespace UI.MapperProfile
         public RequestResponseProfile()
         {
             CreateMap<IdentityRegisterRequest, UserDto>();
+
             CreateMap<IdentityLoginRequest, LoginDto>();
         }
     }
+
 }

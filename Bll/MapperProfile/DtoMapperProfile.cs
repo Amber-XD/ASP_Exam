@@ -35,6 +35,8 @@ namespace Bll.MapperProfile
                 .ForMember(dest => dest.ConfirmPassword, opt => opt.Ignore())
                 .ForMember(dest => dest.Age, opt => opt.Ignore());
 
+            CreateMap<User, UserProfileDto>();
+
             CreateMap<Movie, MovieDto>()
                 .ForMember(dest => dest.ReleaseYear,
                     opt => opt.MapFrom(src => src.ReleaseYear));

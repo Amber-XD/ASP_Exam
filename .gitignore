@@ -15,3 +15,12 @@ client/dist/
 .env
 .env.*
 **/appsettings.Development.json
+secrets.json
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+**/Logs/
+*.log

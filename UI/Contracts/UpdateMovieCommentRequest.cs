@@ -1,9 +1,15 @@
-﻿namespace UI.Contracts
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace UI.Contracts
 {
     public class UpdateMovieCommentRequest
     {
-        public string AuthorName { get; set; }
-        public string Text { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string AuthorName { get; set; } = string.Empty;
 
+        [Required]
+        [StringLength(2000, MinimumLength = 1)]
+        public string Text { get; set; } = string.Empty;
     }
 }

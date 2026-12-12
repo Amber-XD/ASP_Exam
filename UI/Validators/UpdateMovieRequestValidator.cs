@@ -17,9 +17,8 @@ namespace UI.Validators
                 .MaximumLength(2000).WithMessage("Description cannot exceed 2000 characters.");
 
             RuleFor(m => m.ReleaseYear)
-                .GreaterThan(0).WithMessage("Release year must be greater than 0.")
-                .LessThanOrEqualTo(DateTime.Now.Year + 1)
-                .WithMessage("Release year cannot be more than one year in the future.");
+                .InclusiveBetween(1888, DateTime.Now.Year + 1)
+                .WithMessage("Release year is invalid.");
 
             RuleFor(m => m.Genre)
                 .NotEmpty().WithMessage("Genre is required.")

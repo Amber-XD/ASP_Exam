@@ -4,10 +4,14 @@ namespace Domain.Models
 {
     public class User : IdentityUser
     {
-        public string DisplayName { get; set; }
+        public string DisplayName { get; set; } = string.Empty;
 
-        public string PhotoPath { get; set; }
+        public string City { get; set; } = string.Empty;
 
-        public List<Movie> OldMovie { get; set; }
+        public string FavoriteGenre { get; set; } = string.Empty;
+
+        public string? PhotoPath { get; set; }
+
+        public List<Movie> OldMovie { get; set; } = new();
     }
 }
